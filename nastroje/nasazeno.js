@@ -8,7 +8,7 @@ s.on('pageerror', (e) => chyby.push(e.message));
 s.on('console', (z) => z.type() === 'error' && chyby.push(z.text()));
 await s.goto(process.argv[2]);
 console.log(await s.evaluate(async () => {
-  await navigator.serviceWorker.ready;
+  await Promise.race([navigator.serviceWorker.ready, new Promise((_, ne) => setTimeout(() => ne(new Error('service worker se do 15 s nespustil')), 15e3))]);
   const [verze] = await caches.keys();
   const manifest = await (await fetch('manifest.webmanifest')).json();
   return { verze, souboru: (await (await caches.open(verze)).keys()).length, sdileni: manifest.share_target.action, klic: document.querySelector('#klic').hidden ? 'skrytý' : 'chce klíč' };

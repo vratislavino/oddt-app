@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
-import { verze, zapsana } from '../nastroje/verze.js';
+import { spravny, zapsany } from '../nastroje/verze.js';
 
 const cti = (s) => readFileSync(new URL(`../${s}`, import.meta.url), 'utf8');
 
-test('verze v sw.js odpovídá souborům, jinak spusť `npm run verze`', () => assert.equal(zapsana, verze));
+test('verze v sw.js odpovídá souborům, jinak spusť `npm run verze`', () => assert.ok(zapsany === spravny));
+
+test('sw.js drží všechny soubory stránky a zná jejich otisky', () => {
+  const nacitane = [...(cti('index.html') + cti('aplikace.js') + cti('github.js') + cti('prehled.js')).matchAll(/(?:src|href)="([\w./]+)"|from '\.\/([\w.]+)'/g)].map((m) => m[1] ?? m[2]);
+  for (const s of new Set(nacitane)) assert.match(cti('sw.js'), new RegExp(`'${s.replace('.', '\\.')}': '[0-9a-f]{64}'`), s);
+});
 
 test('stránka nenačítá nic cizího a smí mluvit jen s GitHubem', () => {
   const html = cti('index.html');

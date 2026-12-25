@@ -26,10 +26,13 @@ const vyrabiVidea = (ted) => {
 
 export function prehled(ukoly, komentare, ted) {
   const zpravy = new Map();
+  let pocitacZije = false;
   for (const k of komentare) {
     const cislo = Number(k.issue_url.split('/').pop());
     // Robot zprávu programu jen opakuje, aby přišlo upozornění.
-    if (k.user.type !== 'Bot' && !zpravy.has(cislo)) zpravy.set(cislo, k.body);
+    if (k.user.type === 'Bot') continue;
+    if (!zpravy.has(cislo)) zpravy.set(cislo, k.body);
+    if (ted - new Date(k.created_at) < HODINA) pocitacZije = true;
   }
   const ven = { pozor: [], ceka: [], pracuje: [], chyba: [], hotovo: [], dlouho: false };
   for (const u of ukoly) {
@@ -45,7 +48,10 @@ export function prehled(ukoly, komentare, ted) {
       poznamka: (u.body ?? '').split('\n').slice(1).join('\n').trim(),
       zprava: ['chyba', 'hotovo'].includes(stav) ? zpravy.get(u.number) ?? '' : '',
     });
-    if (['ceka', 'pracuje'].includes(stav) && ted - new Date(u.updated_at) > HODINA && !vyrabiVidea(ted)) ven.dlouho = true;
+    // Při limitu Clauda program štítek každou půlhodinu přehodí tam a zpátky. Čekání se proto počítá od zařazení,
+    // u opakovaného odkazu (už má zprávu) od poslední změny.
+    const odKdy = stav === 'ceka' && !zpravy.has(u.number) ? u.created_at : u.updated_at;
+    if (['ceka', 'pracuje'].includes(stav) && ted - new Date(odKdy) > HODINA && !pocitacZije && !vyrabiVidea(ted)) ven.dlouho = true;
   }
   ven.hotovo = ven.hotovo.slice(0, HOTOVYCH);
   return ven;

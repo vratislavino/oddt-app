@@ -5,7 +5,8 @@
   "scripts": {
     "test": "node --test \"testy/*.test.js\"",
     "verze": "node nastroje/verze.js",
-    "prohlizec": "node testy/prohlizec.js"
+    "prohlizec": "node testy/prohlizec.js",
+    "poruchy": "node testy/poruchy.js"
   },
   "devDependencies": {
     "playwright-core": "1.64.1"

@@ -10,7 +10,7 @@ const ukol = (number, stitky, zmena = {}) => ({
   number, state: 'open', body: 'https://www.instagram.com/p/ZkouskaAAA1/', user: { login: 'vratislavino' },
   labels: stitky.map((name) => ({ name })), created_at: pred(10), updated_at: pred(10), ...zmena,
 });
-const komentar = (cislo, body, type = 'User') => ({ issue_url: `https://api.github.com/repos/v/oddt/issues/${cislo}`, body, user: { type } });
+const komentar = (cislo, body, type = 'User', minut = 600) => ({ issue_url: `https://api.github.com/repos/v/oddt/issues/${cislo}`, body, user: { type }, created_at: pred(minut) });
 
 test('odkaz se pozná ve všech tvarech a sledovací část zmizí', () => {
   for (const text of [
@@ -42,7 +42,7 @@ test('zařazení založí úkol jen s čistým odkazem a štítkem', async () =>
 test('chyby se dělí na neplatný klíč a výpadek', async () => {
   const pripady = [
     [odpovez(401), NeplatnyKlic], [odpovez(404), NeplatnyKlic], [odpovez(403), NeplatnyKlic], [odpovez(201, { labels: [] }), NeplatnyKlic],
-    [odpovez(503), BezSpojeni], [odpovez(403, {}, { 'x-ratelimit-remaining': '0' }), BezSpojeni], [async () => { throw new TypeError('Failed to fetch'); }, BezSpojeni],
+    [odpovez(503), BezSpojeni], [odpovez(403, { message: 'You have exceeded a secondary rate limit.' }), BezSpojeni], [odpovez(403, {}, { 'x-ratelimit-remaining': '0' }), BezSpojeni], [async () => { throw new TypeError('Failed to fetch'); }, BezSpojeni],
   ];
   for (const [posli, druh] of pripady) await assert.rejects(github('tajny', posli).zarad('ZkouskaAAA1'), (e) => e instanceof druh && !e.message.includes('tajny'));
 });
@@ -70,8 +70,21 @@ test('přehled rozdělí úkoly a ke každému najde zprávu programu', () => {
 });
 
 test('na dlouhé čekání upozorní, ale ne kvůli večerní výrobě videí', () => {
-  const stary = (ted) => prehled([ukol(1, ['fronta'], { updated_at: new Date(ted - 61 * 60e3).toISOString() })], [], ted).dlouho;
+  const stary = (ted) => prehled([ukol(1, ['fronta'], { created_at: new Date(ted - 61 * 60e3).toISOString() })], [], ted).dlouho;
   assert.deepEqual([RANO, new Date(2027, 0, 4, 19, 45), new Date(2027, 0, 4, 21, 5), new Date(2027, 0, 4, 21, 15)].map(stary), [true, false, false, true]);
+});
+
+test('na dlouhé čekání upozorní i při limitu Clauda, ale ne když počítač zpracovává jiné odkazy', () => {
+  // Při limitu program štítek každou půlhodinu přehodí tam a zpátky, čas poslední změny je proto pořád čerstvý.
+  const dlouho = [ukol(1, ['fronta'], { created_at: pred(500), updated_at: pred(5) })];
+  assert.equal(prehled(dlouho, [], RANO).dlouho, true);
+  assert.equal(prehled(dlouho, [komentar(7, 'Nalezené rady: 3', 'User', 20)], RANO).dlouho, false);
+  assert.equal(prehled(dlouho, [komentar(1, 'Nepovedlo se', 'User', 400)], RANO).dlouho, false, 'čerstvé Zkusit znovu');
+});
+
+test('otevřené úkoly se načtou, i když je překryje mnoho novějších', async () => {
+  const posli = async (adresa) => Response.json(new URL(adresa).searchParams.get('state') === 'open' ? [ukol(1, ['chyba'])] : [ukol(60, ['hotovo'], { state: 'closed' })]);
+  assert.deepEqual((await github('k', posli).ukoly()).map((u) => u.number), [60, 1]);
 });
 
 test('čerstvá změna platí, dokud ji GitHub neukáže v seznamu', () => {

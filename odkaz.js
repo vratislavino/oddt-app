@@ -8,6 +8,6 @@ export const adresa = (kod) => `https://www.instagram.com/p/${kod}/`;
 export function precti(text) {
   const nalez = ODKAZ.exec(text);
   if (nalez) return { kod: nalez[1] };
-  if (ZKRACENY.test(text)) return { chyba: 'Instagram poslal zkrácený odkaz a z něj se reel poznat nedá.' };
+  if (ZKRACENY.test(text)) return { chyba: 'Instagram poslal zkrácený odkaz a z něj se reel poznat nedá. Otevři ho v prohlížeči a vlož sem adresu, na které skončí.' };
   return { chyba: text.trim() ? 'Tohle není odkaz na reel ani příspěvek na Instagramu.' : 'Nepřišel žádný odkaz.' };
 }

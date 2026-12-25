@@ -1,14 +1,12 @@
-// Zapíše do sw.js otisk souborů stránky. Bez nového otisku by telefon novou verzi nestáhl.
+// Zapíše do sw.js otisky souborů stránky. Bez nich by telefon novou verzi nestáhl.
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const koren = new URL('../', import.meta.url);
-const sw = readFileSync(new URL('sw.js', koren), 'utf8');
-const soubory = JSON.parse(/const SOUBORY = (\[.*\]);/.exec(sw)[1].replaceAll("'", '"'));
-const bezVerze = sw.replace(/const VERZE = '.*';/, '');
-const otisk = createHash('sha256').update(bezVerze);
-for (const s of soubory) otisk.update(readFileSync(new URL(s, koren)));
-export const verze = otisk.digest('hex').slice(0, 12);
-export const zapsana = /const VERZE = '(.*)';/.exec(sw)[1];
+const otisk = (data) => createHash('sha256').update(data).digest('hex');
+export const zapsany = readFileSync(new URL('sw.js', koren), 'utf8');
+const sOtisky = zapsany.replace(/^  '(.+)': '\w*',$/gm, (_, soubor) => `  '${soubor}': '${otisk(readFileSync(new URL(soubor, koren)))}',`);
+const VERZE = /const VERZE = '\w*';/;
+export const spravny = sOtisky.replace(VERZE, `const VERZE = '${otisk(sOtisky.replace(VERZE, '')).slice(0, 12)}';`);
 
-if (process.argv[1] === new URL(import.meta.url).pathname) writeFileSync(new URL('sw.js', koren), sw.replace(/const VERZE = '.*';/, `const VERZE = '${verze}';`));
+if (process.argv[1] === new URL(import.meta.url).pathname) writeFileSync(new URL('sw.js', koren), spravny);

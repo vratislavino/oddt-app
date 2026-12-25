@@ -1,4 +1,4 @@
-// Sdílené odkazy, které ještě neodešly. Píše sem i sw.js, proto IndexedDB a ne localStorage.
+// Sdílené odkazy, které ještě neodešly: { id, text, kdy, zkuseno? }. Píše sem i sw.js, proto IndexedDB a ne localStorage.
 const TABULKA = 'sdilene';
 
 const otevri = () => new Promise((hotovo, chyba) => {
@@ -9,7 +9,7 @@ const otevri = () => new Promise((hotovo, chyba) => {
 });
 
 async function proved(rezim, co) {
-  const db = await otevri();
+  const db = await otevri().catch(() => { throw new Error('Úložiště v prohlížeči nefunguje, odkaz nejde uložit.'); });
   try {
     return await new Promise((hotovo, chyba) => {
       const t = db.transaction(TABULKA, rezim);
@@ -23,5 +23,6 @@ async function proved(rezim, co) {
 }
 
 export const pridej = (text) => proved('readwrite', (t) => t.add({ text, kdy: Date.now() }));
+export const prepis = (zaznam) => proved('readwrite', (t) => t.put(zaznam));
 export const vsechny = () => proved('readonly', (t) => t.getAll());
 export const smaz = (id) => proved('readwrite', (t) => t.delete(id));

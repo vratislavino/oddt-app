@@ -63,6 +63,6 @@ section ul { list-style: none; padding: .25rem; border-radius: 1rem; background:
 .selhalo p:not(.poznamka) { color: var(--chyba); }
 .akce { display: flex; gap: .5rem; }
 .akce .tichy { min-height: 2.75rem; margin-bottom: -.5rem; }
-.radek form { margin-top: .5rem; }
+.radek form { margin-top: .5rem; gap: 0; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }

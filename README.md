@@ -12,7 +12,8 @@ Stránka na telefon, která odkaz sdílený z Instagramu zařadí do fronty v so
 npm ci
 npm run verze      # po každé změně stránky, jinak ji telefon nestáhne
 npm test
-npm run prohlizec  # průchod v Chromu s napodobeným GitHubem
+npm run prohlizec  # běžné použití v Chromu s napodobeným GitHubem
+npm run poruchy    # výpadky, ztracené odpovědi, vypršelý klíč
 ```
 
 Stránku ukáže `node testy/server.js` na <http://localhost:8795/oddt-app/>. Po odeslání na `main` ji GitHub zveřejní sám. Telefon novou verzi stáhne na pozadí a ukáže při dalším otevření.
