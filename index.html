@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://api.github.com; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f1f4f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101614" media="(prefers-color-scheme: dark)">
+  <title>ODDT</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="ikony/192.png">
+  <link rel="stylesheet" href="styl.css">
+  <script type="module" src="aplikace.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <svg class="fajfka" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M14 25l7 7 13-15"/></svg>
+      <h1 id="stav" aria-live="polite">Načítám…</h1>
+    </header>
+
+    <div id="hlasky" role="alert"></div>
+
+    <form id="klic" hidden>
+      <h2>Klíč ke GitHubu</h2>
+      <p id="proc-klic">Stránka ho potřebuje, aby mohla odkazy zařazovat. Zůstane jen v tomhle zařízení.</p>
+      <ol>
+        <li><a id="novy-klic" target="_blank" rel="noreferrer">Otevři předvyplněný formulář na GitHubu.</a></li>
+        <li>V části Repository access zvol <b>Only select repositories</b> a vyber <b>oddt</b>.</li>
+        <li>Potvrď Generate token a klíč zkopíruj.</li>
+      </ol>
+      <label for="klic-pole">Vlož klíč</label>
+      <div class="pole"><input id="klic-pole" type="password" autocomplete="off" placeholder="github_pat_…" required><button>Uložit</button></div>
+    </form>
+
+    <div id="obsah" hidden>
+      <form id="vlozit">
+        <label for="odkaz">Odkaz z Instagramu</label>
+        <div class="pole"><input id="odkaz" inputmode="url" autocomplete="off" placeholder="Vlož odkaz" required><button>Zařadit</button></div>
+      </form>
+      <div id="seznamy"></div>
+      <button id="vymenit" class="tichy">Vyměnit klíč</button>
+    </div>
+  </main>
+</body>
+</html>
